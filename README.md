@@ -49,7 +49,15 @@ Resilience, in order of fallback:
 node bin/loupe.js 0x0145AcbcceFbEd6F303C420bEeaaAc72E905430b
 node bin/loupe.js 0x… --json
 npm run demo          # runs against the captured PACK fixture, no network needed
+node scripts/dev.js   # local site + API at http://localhost:8788
 ```
+
+## Site
+
+`public/index.html` is the public face: paste an address for a live clarity report
+(shareable via `/?address=0x…`), plus a browsable token list for the chain backed by
+`api/tokens.js`. Grades are computed on demand — the list itself is explorer data
+refreshed every 5 minutes.
 
 Optional: set `RPC_URL` to a Robinhood Chain endpoint to read `owner()` and vesting
 cliffs straight from the contracts instead of leaving those checks `unknown`.

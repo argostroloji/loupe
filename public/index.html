@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loupe — look before you ape</title>
+<meta name="description" content="Token inspection for Robinhood Chain. Eight on-chain checks, one gemstone clarity grade. Not an audit, not an endorsement, not financial advice.">
+<meta property="og:title" content="Loupe — look before you ape">
+<meta property="og:description" content="Grade any Robinhood Chain token before you buy it: contract powers, real pool reserves, concentration, vesting cliffs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%232b6d8c' stroke-width='2.6'/%3E%3Cline x1='20.5' y1='20.5' x2='28' y2='28' stroke='%232b6d8c' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpolygon points='14,9.5 18.5,14 14,18.5 9.5,14' fill='%232b6d8c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+
+<style>
+  :root {
+    --paper: #eaeef1;
+    --card: #ffffff;
+    --card-2: #f4f7f9;
+    --ink: #0e151b;
+    --ink-soft: #56646f;
+    --ink-faint: #8695a1;
+    --rule: #d2dae1;
+    --rule-strong: #b6c2cc;
+    --accent: #2b6d8c;
+    --ok: #2a7a58;
+    --note: #2b6d8c;
+    --flaw: #a76c14;
+    --severe: #ab362c;
+    --unknown: #8695a1;
+    --chip-ok: #e2f0e9;
+    --chip-note: #e0edf3;
+    --chip-flaw: #f6ecda;
+    --chip-severe: #f7e3e0;
+    --chip-unknown: #e8ecef;
+    --shadow: 0 1px 2px rgba(14, 21, 27, .06), 0 12px 32px -18px rgba(14, 21, 27, .35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #080c10;
+      --card: #111820;
+      --card-2: #161f28;
+      --ink: #e4ecf2;
+      --ink-soft: #93a3b0;
+      --ink-faint: #6c7d8a;
+      --rule: #223039;
+      --rule-strong: #32444f;
+      --accent: #74b8d8;
+      --ok: #56c193;
+      --note: #74b8d8;
+      --flaw: #dda64f;
+      --severe: #e57468;
+      --unknown: #6c7d8a;
+      --chip-ok: #14261f;
+      --chip-note: #12242c;
+      --chip-flaw: #2a2116;
+      --chip-severe: #2b1815;
+      --chip-unknown: #1a232b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 16px 40px -20px rgba(0, 0, 0, .8);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 34px 24px 72px; display: flex; flex-direction: column; gap: 22px; }
+
+  .masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--rule-strong); }
+  .wordmark { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 500; letter-spacing: .42em; text-transform: uppercase; }
+  .issuer { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--ink-faint); letter-spacing: .04em; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .issuer a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+  .issuer a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .hero { display: flex; flex-direction: column; gap: 14px; padding: 18px 0 4px; }
+  .hero h1 { font-family: Spectral, ui-serif, Georgia, serif; font-size: clamp(28px, 5vw, 40px); font-weight: 600; line-height: 1.12; margin: 0; max-width: 22ch; text-wrap: balance; }
+  .hero p { margin: 0; color: var(--ink-soft); font-size: 14.5px; max-width: 62ch; }
+
+  .lookup { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lookup input {
+    flex: 1 1 340px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    outline: none;
+  }
+  .lookup input:focus { border-color: var(--accent); }
+  .lookup input::placeholder { color: var(--ink-faint); }
+  .lookup button {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 12px 22px;
+    background: var(--accent);
+    color: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .lookup button:disabled { opacity: .55; cursor: wait; }
+
+  .status { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-faint); min-height: 18px; }
+  .status[data-kind="error"] { color: var(--severe); }
+
+  .section-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); display: flex; align-items: center; gap: 12px; }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+  /* ---- report card ---- */
+  .cert { background: var(--card); border: 1px solid var(--rule); border-radius: 3px; box-shadow: var(--shadow); padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 20px; }
+  .subject-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .subject-name { font-family: Spectral, ui-serif, Georgia, serif; font-size: 28px; font-weight: 600; line-height: 1.15; margin: 0; }
+  .subject-addr { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--ink-faint); word-break: break-all; }
+
+  .grade-row { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .grade-mark { font-family: Spectral, ui-serif, Georgia, serif; font-size: 58px; font-weight: 600; line-height: .9; letter-spacing: -.02em; }
+  .grade-mark[data-g="FL"], .grade-mark[data-g="VVS"] { color: var(--ok); }
+  .grade-mark[data-g="VS"] { color: var(--note); }
+  .grade-mark[data-g="SI"] { color: var(--flaw); }
+  .grade-mark[data-g="I"] { color: var(--severe); }
+  .grade-text { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
+  .grade-name { font-family: Spectral, ui-serif, Georgia, serif; font-style: italic; font-size: 17px; }
+  .grade-line { font-size: 13.5px; color: var(--ink-soft); max-width: 52ch; margin: 0; }
+
+  .scale-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .step { text-align: center; padding: 7px 2px 6px; border: 1px solid var(--rule); border-radius: 2px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-faint); background: var(--card); }
+  .step[data-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); font-weight: 500; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+  .fact { background: var(--card); padding: 11px 13px; display: flex; flex-direction: column; gap: 2px; }
+  .fact-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-faint); }
+  .fact-value { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  .findings { background: var(--card); border: 1px solid var(--rule); border-radius: 3px; box-shadow: var(--shadow); overflow: hidden; }
+  .finding { display: grid; grid-template-columns: 4px 96px 1fr; gap: 0 16px; align-items: start; padding: 13px 18px 13px 0; border-bottom: 1px solid var(--rule); }
+  .finding:last-child { border-bottom: 0; }
+  .stripe { align-self: stretch; border-radius: 0 2px 2px 0; }
+  .finding[data-status="clean"] .stripe { background: var(--ok); }
+  .finding[data-status="note"] .stripe { background: var(--note); }
+  .finding[data-status="flaw"] .stripe { background: var(--flaw); }
+  .finding[data-status="severe"] .stripe { background: var(--severe); }
+  .finding[data-status="unknown"] .stripe { background: var(--unknown); }
+  .chip { justify-self: start; margin-left: 14px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; white-space: nowrap; }
+  .finding[data-status="clean"] .chip { background: var(--chip-ok); color: var(--ok); }
+  .finding[data-status="note"] .chip { background: var(--chip-note); color: var(--note); }
+  .finding[data-status="flaw"] .chip { background: var(--chip-flaw); color: var(--flaw); }
+  .finding[data-status="severe"] .chip { background: var(--chip-severe); color: var(--severe); }
+  .finding[data-status="unknown"] .chip { background: var(--chip-unknown); color: var(--unknown); }
+  .finding-body { display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+  .finding-title { font-weight: 600; font-size: 14px; }
+  .finding-detail { font-size: 13.5px; color: var(--ink-soft); max-width: 68ch; margin: 0; }
+
+  .report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ghost-btn {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 8px 14px; background: var(--card); color: var(--ink-soft); border: 1px solid var(--rule-strong); border-radius: 3px; cursor: pointer;
+  }
+  .ghost-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---- browse table ---- */
+  .browse { background: var(--card); border: 1px solid var(--rule); border-radius: 3px; box-shadow: var(--shadow); overflow: hidden; }
+  .browse-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .browse-title { font-family: Spectral, ui-serif, Georgia, serif; font-size: 16px; font-weight: 600; }
+  .sorters { display: flex; gap: 4px; }
+  .sorters button { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; background: var(--card); color: var(--ink-faint); border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+  .sorters button[data-active="true"] { color: var(--accent); border-color: var(--accent); }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-faint); font-weight: 400; text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+  .tbl th:first-child { text-align: left; }
+  .tbl td { padding: 10px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--ink-soft); white-space: nowrap; }
+  .tbl td:first-child { text-align: left; font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; color: var(--ink); max-width: 0; width: 55%; overflow: hidden; text-overflow: ellipsis; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tbody tr { cursor: pointer; }
+  .tbl tbody tr:hover td { background: var(--card-2); }
+  .tok { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tok img { width: 22px; height: 22px; border-radius: 50%; background: var(--card-2); flex: 0 0 22px; }
+  .tok-fallback { width: 22px; height: 22px; border-radius: 50%; background: var(--card-2); border: 1px solid var(--rule); flex: 0 0 22px; display: grid; place-items: center; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9px; color: var(--ink-faint); }
+  .tok-sym { font-weight: 600; }
+  .tok-name { color: var(--ink-faint); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tbl-note { padding: 10px 16px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--ink-faint); }
+
+  .note-card { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 3px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .note-title { font-family: Spectral, ui-serif, Georgia, serif; font-size: 17px; font-weight: 600; }
+  .note-body { font-size: 13.5px; color: var(--ink-soft); max-width: 72ch; margin: 0; }
+  .cmd { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; background: var(--card-2); border: 1px solid var(--rule); border-radius: 2px; padding: 9px 12px; color: var(--ink-soft); overflow-x: auto; white-space: nowrap; }
+
+  footer { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 12px; color: var(--ink-faint); }
+  footer b { color: var(--ink-soft); font-weight: 500; }
+  footer a { color: var(--ink-soft); }
+
+  .hidden { display: none; }
+  @media (max-width: 640px) {
+    .finding { grid-template-columns: 4px 1fr; }
+    .finding .chip { grid-row: 1; }
+    .finding-body { grid-column: 2; margin-left: 14px; margin-top: 6px; }
+    .tbl th:nth-child(3), .tbl td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="wordmark">Loupe</div>
+    <div class="issuer">
+      <span>Robinhood Chain · id 4663</span>
+      <a href="https://github.com/argostroloji/loupe" rel="noopener">GitHub</a>
+      <a href="/api/check?address=0x0145AcbcceFbEd6F303C420bEeaaAc72E905430b" rel="noopener">API</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Look before you ape.</h1>
+    <p>Robinhood Chain is too new for the usual safety scanners — GoPlus, RugCheck and honeypot.is don't index it. Loupe runs eight read-only checks against the chain itself and folds them into one gemstone clarity grade. Paste a token address below.</p>
+    <form class="lookup" id="lookup">
+      <input id="addr" placeholder="0x… token contract address" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <button id="go" type="submit">Inspect</button>
+    </form>
+    <div class="status" id="status"></div>
+  </section>
+
+  <div id="report" class="hidden">
+    <div class="section-label" style="margin-bottom:22px">Clarity report</div>
+    <section class="cert" id="cert" style="margin-bottom:22px">
+      <div class="subject-head">
+        <h2 class="subject-name" id="r-name"></h2>
+        <div class="subject-addr" id="r-addr"></div>
+      </div>
+      <div class="grade-row">
+        <div class="grade-mark" id="r-grade"></div>
+        <div class="grade-text">
+          <div class="grade-name" id="r-gradename"></div>
+          <p class="grade-line" id="r-headline"></p>
+        </div>
+      </div>
+      <div class="scale-track" id="r-scale">
+        <div class="step" data-g="FL">FL</div>
+        <div class="step" data-g="VVS">VVS</div>
+        <div class="step" data-g="VS">VS</div>
+        <div class="step" data-g="SI">SI</div>
+        <div class="step" data-g="I">I</div>
+      </div>
+      <div class="facts" id="r-facts"></div>
+      <div class="report-actions">
+        <button class="ghost-btn" id="copylink" type="button">Copy link to this report</button>
+        <a class="ghost-btn" id="rawjson" href="#" style="text-decoration:none" rel="noopener">Raw JSON</a>
+      </div>
+    </section>
+    <div class="section-label" style="margin-bottom:22px">Eight checks</div>
+    <section class="findings" id="r-findings"></section>
+  </div>
+
+  <div class="section-label">Browse the chain</div>
+
+  <section class="browse">
+    <div class="browse-head">
+      <div class="browse-title">Tokens on Robinhood Chain</div>
+      <div class="sorters">
+        <button data-sort="volume24hUsd" data-active="true" type="button">24h volume</button>
+        <button data-sort="holders" type="button">Holders</button>
+        <button data-sort="marketCapUsd" type="button">Market cap</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Token</th><th>Holders</th><th>Market cap</th><th>24h volume</th></tr></thead>
+      <tbody id="toklist"><tr><td colspan="4" style="text-align:left;color:var(--ink-faint)">Loading token list…</td></tr></tbody>
+    </table>
+    <div class="tbl-note">Click any row to inspect it. List from the chain explorer, refreshed every 5 minutes — grades are computed live when you open a token.</div>
+  </section>
+
+  <div class="section-label">Why the pool-reserve check exists</div>
+
+  <section class="note-card">
+    <div class="note-title">A locked pool is not a vault</div>
+    <p class="note-body">Permanent liquidity locks say the LP position can never be withdrawn. They say nothing about what is still inside it. As people buy, the token drains out and the quote asset accumulates in its place — so a project can be honestly, verifiably "95% locked at launch" and hold 8% of supply two weeks later. Nothing is broken and nobody lied; the number just moved, and no other scanner reports it. Loupe reads the pool balances directly on every run.</p>
+    <div class="cmd">GET /api/check?address=0x…&nbsp;&nbsp;·&nbsp;&nbsp;free, no key</div>
+  </section>
+
+  <footer>
+    <div><b>Method.</b> Eight read-only checks against Blockscout and Dexscreener, plus <code>eth_call</code> reads for owners, proxies and vesting cliffs. A check that cannot be completed is reported as unknown, never as clean.</div>
+    <div><b>Language.</b> Loupe grades flaws. It does not call projects scams, rugs or frauds — it reports code, balances and dates.</div>
+    <div>Not an audit. Not an endorsement. Not financial advice. · <a href="https://github.com/argostroloji/loupe" rel="noopener">Source on GitHub</a></div>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => n == null ? '—' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  const num = (n) => n == null ? '—' : Number(n).toLocaleString('en-US');
+  const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+
+  // ---- rapor ----
+  async function inspect(address, fromPopstate) {
+    address = address.trim();
+    if (!ADDR_RE.test(address)) {
+      setStatus('That does not look like a contract address (0x + 40 hex chars).', 'error');
+      return;
+    }
+    $('addr').value = address;
+    $('go').disabled = true;
+    setStatus('Reading the chain — explorer can be slow, give it a few seconds…');
+    try {
+      const res = await fetch('/api/check?address=' + address + '&deep=1');
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('The check failed (' + res.status + '). The explorer may be down — try again.'));
+      }
+      render(await res.json());
+      setStatus('');
+      if (!fromPopstate) {
+        history.pushState({ address }, '', '?address=' + address);
+      }
+      $('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      setStatus(e.message, 'error');
+    } finally {
+      $('go').disabled = false;
+    }
+  }
+
+  function setStatus(msg, kind) {
+    const el = $('status');
+    el.textContent = msg;
+    el.dataset.kind = kind || '';
+  }
+
+  function render(r) {
+    $('r-name').textContent = r.token.name + ' · ' + r.token.symbol;
+    $('r-addr').textContent = r.address;
+    const g = r.verdict.grade;
+    const gm = $('r-grade');
+    gm.textContent = g;
+    gm.dataset.g = g;
+    $('r-gradename').textContent = r.verdict.name + ' — score ' + r.verdict.score + '/100';
+    $('r-headline').textContent = r.verdict.headline;
+    for (const step of $('r-scale').children) step.dataset.current = String(step.dataset.g === g);
+
+    const m = r.market;
+    const ageCheck = (r.checks || []).find((c) => c.id === 'age');
+    const facts = [
+      ['FDV', usd(m.fdvUsd)], ['Liquidity', usd(m.liquidityUsd)], ['24h volume', usd(m.volume24hUsd)],
+      ['Pools', num(m.pools)], ['Holders', num(r.token.holders)],
+      ['Age', ageCheck && ageCheck.evidence && ageCheck.evidence.ageDays != null ? ageCheck.evidence.ageDays.toFixed(1) + ' days' : '—'],
+    ];
+    $('r-facts').innerHTML = facts.map(([l, v]) =>
+      '<div class="fact"><span class="fact-label">' + l + '</span><span class="fact-value">' + v + '</span></div>').join('');
+
+    $('r-findings').innerHTML = (r.checks || []).map((c) => {
+      const div = document.createElement('div');
+      div.textContent = c.detail; // metni escape etmek için
+      return '<article class="finding" data-status="' + c.status + '">' +
+        '<div class="stripe"></div><span class="chip">' + (c.status === 'clean' ? 'Clean' : c.status) + '</span>' +
+        '<div class="finding-body"><div class="finding-title">' + c.title + '</div>' +
+        '<p class="finding-detail">' + div.innerHTML + '</p></div></article>';
+    }).join('');
+
+    $('rawjson').href = '/api/check?address=' + r.address + '&deep=1';
+    $('report').classList.remove('hidden');
+  }
+
+  $('lookup').addEventListener('submit', (e) => { e.preventDefault(); inspect($('addr').value); });
+
+  $('copylink').addEventListener('click', async () => {
+    const url = location.origin + '/?address=' + $('r-addr').textContent;
+    try { await navigator.clipboard.writeText(url); $('copylink').textContent = 'Copied'; }
+    catch { prompt('Copy this link:', url); }
+    setTimeout(() => { $('copylink').textContent = 'Copy link to this report'; }, 1600);
+  });
+
+  window.addEventListener('popstate', (e) => {
+    const a = (e.state && e.state.address) || new URLSearchParams(location.search).get('address');
+    if (a) inspect(a, true);
+  });
+
+  // ---- browse tablosu ----
+  let tokens = [];
+  let sortKey = 'volume24hUsd';
+
+  function drawTable() {
+    const body = $('toklist');
+    const rows = [...tokens].sort((a, b) => (b[sortKey] ?? -1) - (a[sortKey] ?? -1)).slice(0, 40);
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="4" style="text-align:left;color:var(--ink-faint)">The explorer did not return a token list — refresh to retry.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map((t) => {
+      const d = document.createElement('div');
+      d.textContent = t.symbol; const sym = d.innerHTML;
+      d.textContent = t.name; const name = d.innerHTML;
+      const icon = t.icon
+        ? '<img src="' + encodeURI(t.icon) + '" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'tok-fallback\',textContent:\'' + sym.slice(0, 2).replace(/'/g, '') + '\'}))">'
+        : '<span class="tok-fallback">' + sym.slice(0, 2) + '</span>';
+      return '<tr data-addr="' + t.address + '"><td><span class="tok">' + icon +
+        '<span class="tok-sym">' + sym + '</span><span class="tok-name">' + name + '</span></span></td>' +
+        '<td>' + num(t.holders) + '</td><td>' + usd(t.marketCapUsd) + '</td><td>' + usd(t.volume24hUsd) + '</td></tr>';
+    }).join('');
+  }
+
+  $('toklist').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-addr]');
+    if (tr) { inspect(tr.dataset.addr); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+
+  document.querySelectorAll('.sorters button').forEach((b) => {
+    b.addEventListener('click', () => {
+      sortKey = b.dataset.sort;
+      document.querySelectorAll('.sorters button').forEach((x) => { x.dataset.active = String(x === b); });
+      drawTable();
+    });
+  });
+
+  fetch('/api/tokens')
+    .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    .then((j) => { tokens = j.tokens || []; drawTable(); })
+    .catch(() => { tokens = []; drawTable(); });
+
+  // ---- deep link ----
+  const initial = new URLSearchParams(location.search).get('address');
+  if (initial) inspect(initial, true);
+})();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const UA = { 'user-agent': 'loupe/0.1 (+https://loupe.xyz)' };
 
 // Robinhood Blockscout'u aralıklı 500 atıyor (canlıda ölçüldü: ~her iki
 // istekten biri) — tek retry yetmiyor, üç deniyoruz.
-async function getJson(url, { timeoutMs = 8000, retries = 3 } = {}) {
+export async function getJson(url, { timeoutMs = 8000, retries = 3 } = {}) {
   for (let attempt = 0; ; attempt++) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
