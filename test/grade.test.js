@@ -193,6 +193,41 @@ test('bytecode scan finding mint selector locks the grade to I', () => {
   assert.equal(r.verdict.grade, 'I');
 });
 
+test('centrally issued assets (USDG) get an N/A profile instead of a grade', () => {
+  const raw = clone();
+  raw.address = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168'; // USDG
+  const r = buildReport(raw);
+  assert.equal(r.verdict.grade, 'NA');
+  assert.equal(r.verdict.profile, 'central-issuer');
+  assert.match(r.verdict.headline, /Paxos/);
+  assert.equal(r.checks.length, 8); // kontroller yine raporlanır
+});
+
+test('a transient explorer outage (bytecode notes) cannot drop a grade band', () => {
+  // CASHCAT vakası: 3 flaw + 1 note ile SI (52); ABI düşüp bytecode notları
+  // geldiğinde de SI kalmalı — yapısal çarpan uygulanırsa I'ya düşüyordu.
+  const base = [
+    { id: 'verified', title: 'V', status: 'clean' },
+    { id: 'liquidity', title: 'L', status: 'flaw' },
+    { id: 'reserve', title: 'R', status: 'flaw' },
+    { id: 'concentration', title: 'C', status: 'flaw' },
+    { id: 'insiders', title: 'I', status: 'clean' },
+    { id: 'age', title: 'A', status: 'note' },
+  ];
+  const withAbi = grade([
+    ...base,
+    { id: 'authority', title: 'P', status: 'clean' },
+    { id: 'supply', title: 'S', status: 'clean' },
+  ]);
+  const withoutAbi = grade([
+    ...base,
+    { id: 'authority', title: 'P', status: 'note', evidence: { source: 'bytecode' } },
+    { id: 'supply', title: 'S', status: 'note', evidence: { source: 'bytecode' } },
+  ]);
+  assert.equal(withAbi.grade, 'SI');
+  assert.equal(withoutAbi.grade, 'SI', `dropped to ${withoutAbi.grade} (${withoutAbi.score})`);
+});
+
 // --- grade() birim kuralları ---
 
 test('FL requires every single check to be clean', () => {

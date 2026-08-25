@@ -132,6 +132,7 @@
   .grade-mark[data-g="VS"] { color: var(--note); }
   .grade-mark[data-g="SI"] { color: var(--flaw); }
   .grade-mark[data-g="I"] { color: var(--severe); }
+  .grade-mark[data-g="NA"] { color: var(--ink-faint); font-size: 44px; padding-top: 8px; }
   .grade-text { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
   .grade-name { font-family: Spectral, ui-serif, Georgia, serif; font-style: italic; font-size: 17px; }
   .grade-line { font-size: 13.5px; color: var(--ink-soft); max-width: 52ch; margin: 0; }
@@ -346,9 +347,10 @@
     $('r-addr').textContent = r.address;
     const g = r.verdict.grade;
     const gm = $('r-grade');
-    gm.textContent = g;
+    gm.textContent = r.verdict.label || g;
     gm.dataset.g = g;
-    $('r-gradename').textContent = r.verdict.name + ' — score ' + r.verdict.score + '/100';
+    $('r-gradename').textContent = r.verdict.name + (r.verdict.score != null ? ' — score ' + r.verdict.score + '/100' : '');
+    document.getElementById('r-scale').style.display = g === 'NA' ? 'none' : '';
     $('r-headline').textContent = r.verdict.headline;
     for (const step of $('r-scale').children) step.dataset.current = String(step.dataset.g === g);
 

@@ -40,6 +40,14 @@ card/              Paylaşılabilir rapor kartı (mücevher sertifikası format�
 4. **Yapısal hasar dereceyi kilitler.** Doğrulanmamış kontrat, mint fonksiyonu veya
    canlı admin key varsa puan ne olursa olsun derece `I`.
 5. Kullanıcıya giden metinler İngilizce, kod yorumları Türkçe.
+6. **Merkezî ihraçlı varlıklar derecelendirilmez.** USDG/WETH/SUSHI gibi
+   stablecoin ve köprü varlıklarda mint/pause/upgrade tasarım gereğidir;
+   `CENTRAL_ISSUERS` (constants.js, küratörlü — heuristikle genişletme,
+   sahte bridgeMint ile oyulur) eşleşirse derece `N/A`, kontroller yine
+   raporlanır. Kalibrasyon: `node scripts/calibrate.js`.
+7. **Geçici explorer arızası derece değiştiremez.** Bytecode-kaynaklı
+   notlar yapısal çarpan almaz (canlıda CASHCAT SI→I düşmüştü); kontrat
+   verisi gelmezse inspect bir kez daha dener.
 
 ## Test
 

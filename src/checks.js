@@ -149,12 +149,21 @@ export function checkAuthority(s) {
   // Yükseltilebilir proxy = canlı admin key. ABI ne derse desin mantık
   // komple değiştirilebilir; isim taramasıyla aklanamaz.
   if (proxy.hasProxy && !proxy.clone) {
+    // Orbit köprüsünün standart deploy imzası: kürasyon listesinde olmayan
+    // köprü tokenlarında dereceyi düşürmeyi sürdürürüz (isteyen sahte
+    // bridgeMint ekleyebilir) ama okuyucuya bağlamı söyleriz.
+    const { names: pNames } = fnNames(s);
+    const bridgeSig = pNames.has('bridgeMint') || pNames.has('l2Gateway');
     return check(
       'authority',
       'Privileged functions',
       'severe',
-      `Upgradeable proxy (${proxy.type}) — the admin can replace the entire token logic.`,
-      { proxy: proxy.type, implementation: s.implementation?.address ?? s.onchain.proxyImplementation ?? null }
+      `Upgradeable proxy (${proxy.type}) — the admin can replace the entire token logic.${
+        bridgeSig
+          ? ' Bridge functions (bridgeMint/l2Gateway) present — this may be a canonical bridge deployment; if so, judge the asset on its origin chain.'
+          : ''
+      }`,
+      { proxy: proxy.type, bridgeSignature: bridgeSig, implementation: s.implementation?.address ?? s.onchain.proxyImplementation ?? null }
     );
   }
 

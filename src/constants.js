@@ -19,6 +19,23 @@ export const AMM_ADDRESSES = new Map(
   })
 );
 
+// Merkezî ihraçlı varlıklar: stablecoin, köprü varlık, tokenize menkul.
+// Mint/pause/upgrade bu sınıfın doğasıdır; berraklık skalası launch
+// tokenları için tasarlandı ve bunlara uygulanmaz — derece yerine profil.
+export const CENTRAL_ISSUERS = new Map(
+  Object.entries({
+    '0x5fc5360d0400a0fd4f2af552add042d716f1d168': { class: 'fiat-backed stablecoin', issuer: 'Paxos' },
+    '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34': { class: 'synthetic dollar', issuer: 'Ethena' },
+    '0x492641f648a4986844848e0befe66d14817bce34': { class: 'bridged asset', issuer: 'Chainlink' },
+    '0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31': { class: 'bridged asset', issuer: 'Virtuals Protocol' },
+    // Orbit köprüsünün beacon-proxy deploy'ları: proxy/mint köprünün doğası.
+    '0x0bd7d308f8e1639fab988df18a8011f41eacad73': { class: 'canonical bridged asset', issuer: 'the Robinhood Chain bridge (WETH)' },
+    '0x0bb40d7fbae7f0c69bc5910c601987dce697d85f': { class: 'canonical bridged asset', issuer: 'the Robinhood Chain bridge (SUSHI)' },
+    '0x1755c2910c126ee1b0cf1e08a307dc9e787285a0': { class: 'canonical bridged asset', issuer: 'the Robinhood Chain bridge (1INCH)' },
+    '0x40858070814a57fdf33a613ae84fe0a8b4a874f7': { class: 'yield-bearing wrapper', issuer: 'Maple (syrupUSDG)' },
+  })
+);
+
 export const BURN_ADDRESSES = new Set([
   '0x0000000000000000000000000000000000000000',
   '0x000000000000000000000000000000000000dead',

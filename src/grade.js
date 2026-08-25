@@ -28,7 +28,11 @@ function band(score) {
 export function grade(checks) {
   let deduction = 0;
   for (const c of checks) {
-    const weight = STRUCTURAL.has(c.id) ? 1.6 : 1;
+    // Bytecode taramasından gelen not, explorer'ın anlık arızasını yansıtır —
+    // gerçek bir yapısal şüphe değil. Yapısal çarpan uygulanmaz ki geçici
+    // API hatası dereceyi bir kademe düşürmesin (canlıda ölçüldü: SI→I).
+    const softNote = c.status === 'note' && c.evidence?.source === 'bytecode';
+    const weight = STRUCTURAL.has(c.id) && !softNote ? 1.6 : 1;
     deduction += (PENALTY[c.status] ?? 0) * weight;
   }
   const score = Math.max(0, Math.round(100 - deduction));

@@ -25,7 +25,7 @@ const MARK = {
   severe: C.red('severe'),
 };
 
-const GRADE_COLOR = { FL: C.green, VVS: C.green, VS: C.cyan, SI: C.yellow, I: C.red };
+const GRADE_COLOR = { FL: C.green, VVS: C.green, VS: C.cyan, SI: C.yellow, I: C.red, NA: C.dim };
 
 function render(r) {
   const g = GRADE_COLOR[r.verdict.grade] ?? C.dim;
@@ -35,7 +35,7 @@ function render(r) {
   console.log(`  ${C.bold('LOUPE')} ${C.dim('· Robinhood Chain')}`);
   console.log(`  ${C.bold(`${r.token.name} (${r.token.symbol})`)} ${C.dim(r.address)}`);
   console.log('');
-  console.log(`  ${g(C.bold(r.verdict.grade))}  ${r.verdict.name}`);
+  console.log(`  ${g(C.bold(r.verdict.label ?? r.verdict.grade))}  ${r.verdict.name}`);
   console.log(`  ${r.verdict.headline}`);
   console.log('');
   console.log(
