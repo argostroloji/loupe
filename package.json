@@ -1,0 +1,14 @@
+{
+  "name": "loupe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Look before you ape. Token inspection for Robinhood Chain (id 4663).",
+  "type": "module",
+  "bin": { "loupe": "./bin/loupe.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node bin/loupe.js",
+    "demo": "node bin/loupe.js --fixture fixtures/pack.json",
+    "test": "node test/grade.test.js"
+  }
+}

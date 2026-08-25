@@ -1,0 +1,34 @@
+{
+  "slug": "robinhood-token-check",
+  "name": "Robinhood Chain Token Check",
+  "summary": "Grade any Robinhood Chain token before you buy it — contract powers, real pool reserves, concentration, vesting cliffs.",
+  "category": "security",
+  "tags": ["robinhood-chain", "safety", "due-diligence", "tokens", "pre-trade"],
+  "provider": {
+    "name": "Loupe",
+    "url": "https://loupe.xyz",
+    "contact": "https://x.com/loupexyz"
+  },
+  "installation": {
+    "type": "external",
+    "baseUrl": "https://api.loupe.xyz",
+    "endpoints": [
+      {
+        "id": "check",
+        "method": "GET",
+        "path": "/api/check",
+        "params": [
+          { "name": "address", "required": true, "description": "Token contract address on Robinhood Chain (id 4663)" },
+          { "name": "deep", "required": false, "description": "Set to 1 for the full evidence payload" }
+        ]
+      }
+    ],
+    "auth": "none",
+    "pricing": {
+      "free": "Graded summary, unlimited. Deep evidence tier (deep=1) also free during beta.",
+      "planned": { "x402": { "asset": "USDC", "amountUsd": 0.01, "appliesTo": "deep=1" } }
+    }
+  },
+  "chains": [4663],
+  "setup": []
+}

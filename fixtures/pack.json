@@ -1,0 +1,67 @@
+{
+  "_source": "Blockscout /api/v2 + Dexscreener, 2026-08-25 tarihinde çekilmiş gerçek veri. Ağ erişimi olmayan ortamda testler bunun üzerinden koşar.",
+  "address": "0x0145AcbcceFbEd6F303C420bEeaaAc72E905430b",
+  "now": 1787607085000,
+  "token": {
+    "name": "Wolf Pack",
+    "symbol": "PACK",
+    "decimals": "18",
+    "total_supply": "939444015210738357569101411",
+    "holders_count": "3810"
+  },
+  "contract": {
+    "is_verified": true,
+    "compiler_version": "v0.8.26+commit.8a97fa7a",
+    "abi": [
+      { "type": "function", "name": "approve" },
+      { "type": "function", "name": "transfer" },
+      { "type": "function", "name": "transferFrom" },
+      { "type": "function", "name": "burn" },
+      { "type": "function", "name": "permit" },
+      { "type": "function", "name": "balanceOf" },
+      { "type": "function", "name": "totalSupply" },
+      { "type": "function", "name": "DOMAIN_SEPARATOR" },
+      { "type": "function", "name": "maxWallet" },
+      { "type": "function", "name": "uncappedAt" },
+      { "type": "function", "name": "finalizeExemptions" },
+      { "type": "function", "name": "isExempt" },
+      { "type": "function", "name": "launcher" },
+      { "type": "function", "name": "start" },
+      { "type": "function", "name": "exemptionsFinalized" },
+      { "type": "function", "name": "totalBurned" },
+      { "type": "function", "name": "nonces" },
+      { "type": "function", "name": "allowance" },
+      { "type": "function", "name": "decimals" },
+      { "type": "function", "name": "name" },
+      { "type": "function", "name": "symbol" }
+    ]
+  },
+  "onchain": {
+    "cliffAt": 1789162285
+  },
+  "holders": [
+    { "value": "78000964387760685490038127", "address": { "hash": "0x8366a39CC670B4001A1121B8F6A443A643e40951", "is_contract": true, "name": "PoolManager" } },
+    { "value": "54900805108506298214871125", "address": { "hash": "0x83D133B675a0793225498b67faF263e5EF35F877", "is_contract": true, "name": "Simple7702Account" } },
+    { "value": "50000000000000000000000000", "address": { "hash": "0xf994323FC7f26c93a6496D558e8Bb8228668e034", "is_contract": true, "name": "CreatorVesting" } },
+    { "value": "17842032770976816747139647", "address": { "hash": "0x194DB29F5bEBacF3201aBc9dbDda452116A3FF23", "is_contract": true, "name": "Simple7702Account" } },
+    { "value": "17357094882516018475905112", "address": { "hash": "0x9cd3aE6eB48821e5289B57B5bBfcB23CbADeb6b3", "is_contract": false, "name": null } },
+    { "value": "16127621162087084234271839", "address": { "hash": "0xF3CEe011B55Ed28f0d0d181Fb17a5C6f98694132", "is_contract": false, "name": null } },
+    { "value": "15708599569364298340957709", "address": { "hash": "0x6aa0ae3b73b30DcA351fC640380e87EcEA6bE499", "is_contract": false, "name": null } },
+    { "value": "12979060555221720108011137", "address": { "hash": "0x4885E698820201B5c10B9E9D14398253B4eecE42", "is_contract": false, "name": null } },
+    { "value": "10190445603303921304802034", "address": { "hash": "0x2A077fE717573CeF6b10B6B2c43f3729a5BBd821", "is_contract": false, "name": null } },
+    { "value": "10029722149138724011047864", "address": { "hash": "0xf728260bbBdeE07822cf2C24Ee38b69dA11aaA38", "is_contract": false, "name": null } }
+  ],
+  "pairs": [
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001392", "quoteToken": { "symbol": "ETH" }, "liquidity": { "usd": 36819.78 }, "volume": { "h24": 170378.7 }, "fdv": 1307966, "pairCreatedAt": 1786573051000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001318", "quoteToken": { "symbol": "NVDA" }, "liquidity": { "usd": 19493.8 }, "volume": { "h24": 42528.9 }, "fdv": 1237525, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001305", "quoteToken": { "symbol": "MU" }, "liquidity": { "usd": 18265.5 }, "volume": { "h24": 25221.07 }, "fdv": 1224767, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001274", "quoteToken": { "symbol": "MSFT" }, "liquidity": { "usd": 17612.71 }, "volume": { "h24": 20119.05 }, "fdv": 1196071, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001264", "quoteToken": { "symbol": "SPCX" }, "liquidity": { "usd": 16753.15 }, "volume": { "h24": 23794.3 }, "fdv": 1186563, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001304", "quoteToken": { "symbol": "CASHCAT" }, "liquidity": { "usd": 17934.81 }, "volume": { "h24": 25935.65 }, "fdv": 1224291, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001275", "quoteToken": { "symbol": "PONS" }, "liquidity": { "usd": 18386.85 }, "volume": { "h24": 28579.52 }, "fdv": 1197056, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001312", "quoteToken": { "symbol": "TENDIES" }, "liquidity": { "usd": 15190.86 }, "volume": { "h24": 15861.85 }, "fdv": 1232067, "pairCreatedAt": 1786570285000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001239", "quoteToken": { "symbol": "USDG" }, "liquidity": { "usd": 22530.75 }, "volume": { "h24": 42632.96 }, "fdv": 1163639, "pairCreatedAt": 1786572140000 },
+    { "chainId": "robinhood", "dexId": "uniswap", "priceUsd": "0.001280", "quoteToken": { "symbol": "USDG" }, "liquidity": { "usd": 3001.8 }, "volume": { "h24": 13191.08 }, "fdv": 1201684, "pairCreatedAt": 1787571036000 },
+    { "chainId": "robinhood", "dexId": "ramses", "priceUsd": "0.001272", "quoteToken": { "symbol": "USDG" }, "liquidity": { "usd": 1759.54 }, "volume": { "h24": 1578.72 }, "fdv": 1193942, "pairCreatedAt": 1786577713000 }
+  ]
+}

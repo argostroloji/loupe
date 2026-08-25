@@ -1,0 +1,551 @@
+<title>PACK Clarity Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+
+<style>
+  :root {
+    --paper: #eaeef1;
+    --card: #ffffff;
+    --card-2: #f4f7f9;
+    --ink: #0e151b;
+    --ink-soft: #56646f;
+    --ink-faint: #8695a1;
+    --rule: #d2dae1;
+    --rule-strong: #b6c2cc;
+    --accent: #2b6d8c;
+    --ok: #2a7a58;
+    --note: #2b6d8c;
+    --flaw: #a76c14;
+    --severe: #ab362c;
+    --chip-ok: #e2f0e9;
+    --chip-note: #e0edf3;
+    --chip-flaw: #f6ecda;
+    --chip-severe: #f7e3e0;
+    --shadow: 0 1px 2px rgba(14, 21, 27, .06), 0 12px 32px -18px rgba(14, 21, 27, .35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #080c10;
+      --card: #111820;
+      --card-2: #161f28;
+      --ink: #e4ecf2;
+      --ink-soft: #93a3b0;
+      --ink-faint: #6c7d8a;
+      --rule: #223039;
+      --rule-strong: #32444f;
+      --accent: #74b8d8;
+      --ok: #56c193;
+      --note: #74b8d8;
+      --flaw: #ddA64f;
+      --severe: #e57468;
+      --chip-ok: #14261f;
+      --chip-note: #12242c;
+      --chip-flaw: #2a2116;
+      --chip-severe: #2b1815;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 16px 40px -20px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #080c10;
+    --card: #111820;
+    --card-2: #161f28;
+    --ink: #e4ecf2;
+    --ink-soft: #93a3b0;
+    --ink-faint: #6c7d8a;
+    --rule: #223039;
+    --rule-strong: #32444f;
+    --accent: #74b8d8;
+    --ok: #56c193;
+    --note: #74b8d8;
+    --flaw: #dda64f;
+    --severe: #e57468;
+    --chip-ok: #14261f;
+    --chip-note: #12242c;
+    --chip-flaw: #2a2116;
+    --chip-severe: #2b1815;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 16px 40px -20px rgba(0, 0, 0, .8);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .wordmark {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .42em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .issuer {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    letter-spacing: .04em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+
+  .cert {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 260px 1fr;
+  }
+
+  @media (max-width: 720px) {
+    .cert { grid-template-columns: 1fr; }
+  }
+
+  .plot {
+    padding: 26px 22px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--card-2);
+  }
+
+  @media (max-width: 720px) {
+    .plot { border-right: 0; border-bottom: 1px solid var(--rule); }
+  }
+
+  .plot svg { width: 100%; height: auto; display: block; }
+  .facet { stroke: var(--rule-strong); stroke-width: 1; fill: none; }
+  .girdle { stroke: var(--ink-faint); stroke-width: 1.4; fill: none; }
+  .table-facet { stroke: var(--rule-strong); stroke-width: 1; fill: none; }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .legend-row { display: flex; align-items: center; gap: 9px; }
+  .legend-mark { flex: 0 0 14px; height: 14px; }
+  .legend-caption {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .subject { padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 20px; }
+
+  .subject-head { display: flex; flex-direction: column; gap: 5px; }
+
+  .subject-name {
+    font-family: Spectral, ui-serif, Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .subject-addr {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    word-break: break-all;
+  }
+
+  .grade-row { display: flex; align-items: flex-start; gap: 20px; }
+
+  .grade-mark {
+    font-family: Spectral, ui-serif, Georgia, serif;
+    font-size: 62px;
+    font-weight: 600;
+    line-height: .9;
+    letter-spacing: -.02em;
+    color: var(--accent);
+  }
+
+  .grade-text { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
+
+  .grade-name {
+    font-family: Spectral, ui-serif, Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink);
+  }
+
+  .grade-line { font-size: 13.5px; color: var(--ink-soft); max-width: 46ch; }
+
+  .scale { display: flex; flex-direction: column; gap: 7px; }
+
+  .scale-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+
+  .step {
+    text-align: center;
+    padding: 7px 2px 6px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+    background: var(--card);
+  }
+
+  .step[data-current="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--card);
+    font-weight: 500;
+  }
+
+  .scale-caption {
+    display: flex;
+    justify-content: space-between;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .fact { background: var(--card); padding: 11px 13px; display: flex; flex-direction: column; gap: 2px; }
+
+  .fact-label {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 9.5px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .fact-value {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .section-label {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .findings {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .finding {
+    display: grid;
+    grid-template-columns: 4px 108px 1fr;
+    gap: 0 16px;
+    align-items: start;
+    padding: 14px 18px 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .finding:last-child { border-bottom: 0; }
+
+  .stripe { align-self: stretch; border-radius: 0 2px 2px 0; }
+  .finding[data-status="clean"] .stripe { background: var(--ok); }
+  .finding[data-status="note"] .stripe { background: var(--note); }
+  .finding[data-status="flaw"] .stripe { background: var(--flaw); }
+  .finding[data-status="severe"] .stripe { background: var(--severe); }
+
+  .chip {
+    justify-self: start;
+    margin-left: 14px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .finding[data-status="clean"] .chip { background: var(--chip-ok); color: var(--ok); }
+  .finding[data-status="note"] .chip { background: var(--chip-note); color: var(--note); }
+  .finding[data-status="flaw"] .chip { background: var(--chip-flaw); color: var(--flaw); }
+  .finding[data-status="severe"] .chip { background: var(--chip-severe); color: var(--severe); }
+
+  .finding-body { display: flex; flex-direction: column; gap: 2px; }
+  .finding-title { font-weight: 600; font-size: 14px; }
+  .finding-detail { font-size: 13.5px; color: var(--ink-soft); max-width: 68ch; }
+  .finding-detail b { font-weight: 600; color: var(--ink); }
+
+  .note-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .note-title {
+    font-family: Spectral, ui-serif, Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .note-body { font-size: 13.5px; color: var(--ink-soft); max-width: 72ch; }
+
+  .cmd {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    background: var(--card-2);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 9px 12px;
+    color: var(--ink-soft);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-strong);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  footer b { color: var(--ink-soft); font-weight: 500; }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="wordmark">Loupe</div>
+    <div class="issuer">
+      <span>Robinhood Chain · id 4663</span>
+      <span>Report 0145AC–430B</span>
+      <span>25 Aug 2026</span>
+    </div>
+  </header>
+
+  <section class="cert">
+    <div class="plot">
+      <svg viewBox="0 0 220 220" role="img" aria-label="Clarity plot: two inclusions marked on a brilliant-cut outline, one flaw and one note.">
+        <circle class="girdle" cx="110" cy="110" r="96"></circle>
+        <circle class="facet" cx="110" cy="110" r="88"></circle>
+        <polygon class="table-facet" points="147,125.3 125.3,147 94.7,147 73,125.3 73,94.7 94.7,73 125.3,73 147,94.7"></polygon>
+        <g class="facet">
+          <line x1="147" y1="125.3" x2="191.3" y2="143.7"></line>
+          <line x1="125.3" y1="147" x2="143.7" y2="191.3"></line>
+          <line x1="94.7" y1="147" x2="76.3" y2="191.3"></line>
+          <line x1="73" y1="125.3" x2="28.7" y2="143.7"></line>
+          <line x1="73" y1="94.7" x2="28.7" y2="76.3"></line>
+          <line x1="94.7" y1="73" x2="76.3" y2="28.7"></line>
+          <line x1="125.3" y1="73" x2="143.7" y2="28.7"></line>
+          <line x1="147" y1="94.7" x2="191.3" y2="76.3"></line>
+          <line x1="136.2" y1="136.2" x2="172.2" y2="172.2"></line>
+          <line x1="110" y1="147" x2="110" y2="198"></line>
+          <line x1="83.8" y1="136.2" x2="47.8" y2="172.2"></line>
+          <line x1="73" y1="110" x2="22" y2="110"></line>
+          <line x1="83.8" y1="83.8" x2="47.8" y2="47.8"></line>
+          <line x1="110" y1="73" x2="110" y2="22"></line>
+          <line x1="136.2" y1="83.8" x2="172.2" y2="47.8"></line>
+          <line x1="147" y1="110" x2="198" y2="110"></line>
+        </g>
+        <!-- Kusurlar: her bayrak taşın üstünde bir inclusion olarak işaretleniyor -->
+        <polygon points="126,96 133,109 119,109" fill="var(--flaw)"></polygon>
+        <circle cx="93" cy="126" r="5" fill="none" stroke="var(--note)" stroke-width="2"></circle>
+      </svg>
+
+      <div class="legend">
+        <div class="legend-caption">Inclusions</div>
+        <div class="legend-row">
+          <svg class="legend-mark" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,2 12,12 2,12" fill="var(--flaw)"></polygon></svg>
+          <span>Concentration — one wallet at 5.8%</span>
+        </div>
+        <div class="legend-row">
+          <svg class="legend-mark" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="var(--note)" stroke-width="2"></circle></svg>
+          <span>Pool reserve — 8.3% of supply left in pools</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subject">
+      <div class="subject-head">
+        <h1 class="subject-name">Wolf Pack · PACK</h1>
+        <div class="subject-addr">0x0145AcbcceFbEd6F303C420bEeaaAc72E905430b</div>
+      </div>
+
+      <div class="grade-row">
+        <div class="grade-mark">VVS</div>
+        <div class="grade-text">
+          <div class="grade-name">Very Very Slightly Included</div>
+          <p class="grade-line">Clean contract, no admin path, fixed supply. Two inclusions: a single wallet larger than the creator allocation, and pools that hold far less than the launch implied.</p>
+        </div>
+      </div>
+
+      <div class="scale">
+        <div class="scale-track">
+          <div class="step">FL</div>
+          <div class="step" data-current="true">VVS</div>
+          <div class="step">VS</div>
+          <div class="step">SI</div>
+          <div class="step">I</div>
+        </div>
+        <div class="scale-caption"><span>Flawless</span><span>Included</span></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span class="fact-label">FDV</span><span class="fact-value">$1,307,966</span></div>
+        <div class="fact"><span class="fact-label">Liquidity</span><span class="fact-value">$187,750</span></div>
+        <div class="fact"><span class="fact-label">24h volume</span><span class="fact-value">$409,822</span></div>
+        <div class="fact"><span class="fact-label">Pools</span><span class="fact-value">11</span></div>
+        <div class="fact"><span class="fact-label">Holders</span><span class="fact-value">3,810</span></div>
+        <div class="fact"><span class="fact-label">Age</span><span class="fact-value">12.1 days</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-label">Eight checks</div>
+
+  <section class="findings">
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Source code</div>
+        <p class="finding-detail">Verified, Solidity v0.8.26. The code that runs is the code you can read.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Privileged functions</div>
+        <p class="finding-detail">No owner, no mint, no pause, no upgrade path. The deployer's only power was a one-time <b>finalizeExemptions()</b>, already spent.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Supply</div>
+        <p class="finding-detail">Fixed supply, no mint. <b>939,444,015</b> today against a 1,000,000,000 genesis — <b>6.06% burned</b> in twelve days. The burn is real.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Liquidity</div>
+        <p class="finding-detail">$187,750 across 11 pools — 14.4% of FDV. Thin in absolute terms, but proportionate.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="note">
+      <div class="stripe"></div><span class="chip">Note</span>
+      <div class="finding-body">
+        <div class="finding-title">Pool reserve</div>
+        <p class="finding-detail"><b>8.3% of supply sits in the pools</b> — 7.8% of genesis. The liquidity is permanently locked and that claim holds, but the tokens inside it are not: buyers drew them out and left NVDA, ETH and USDG behind.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="flaw">
+      <div class="stripe"></div><span class="chip">Flaw</span>
+      <div class="finding-body">
+        <div class="finding-title">Concentration</div>
+        <p class="finding-detail">Largest wallet holds <b>5.84%</b> — more than the creator's vesting allocation — with a second related wallet at 1.90%. Top ten wallets hold 16.5%, pools and burns excluded. The launch cap expired after seven hours.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Insider supply</div>
+        <p class="finding-detail">5.32% in one CreatorVesting contract. <b>Cliff unlocks 11 Sep 2026</b> — 18 days out — then 180 days linear.</p>
+      </div>
+    </article>
+
+    <article class="finding" data-status="clean">
+      <div class="stripe"></div><span class="chip">Clean</span>
+      <div class="finding-body">
+        <div class="finding-title">Age and turnover</div>
+        <p class="finding-detail">12.1 days old. $409,822 traded in 24h, 2.18× the liquidity behind it — active, and speculative.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="section-label">Why the fifth check exists</div>
+
+  <section class="note-card">
+    <div class="note-title">A locked pool is not a vault</div>
+    <p class="note-body">Permanent liquidity locks say the LP position can never be withdrawn. They say nothing about what is still inside it. As people buy, the token drains out and the quote asset accumulates in its place — so a project can be honestly, verifiably "95% locked at launch" and hold 8% of supply two weeks later. Nothing is broken and nobody lied; the number just moved, and no other scanner reports it. Loupe reads the pool balances directly on every run.</p>
+    <div class="cmd">$ loupe 0x0145AcbcceFbEd6F303C420bEeaaAc72E905430b</div>
+  </section>
+
+  <footer>
+    <div><b>Method.</b> Eight read-only checks against Blockscout and Dexscreener, plus optional <code>eth_call</code> reads for owner and vesting cliffs. A check that cannot be completed is reported as unknown, never as clean.</div>
+    <div><b>Language.</b> Loupe grades flaws. It does not call projects scams, rugs or frauds — it reports code, balances and dates.</div>
+    <div>Not an audit. Not an endorsement. Not financial advice.</div>
+  </footer>
+
+</div>
